@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Manajemen User — Superadmin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      body {
+        background: #f6f8fb;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen font-sans text-slate-800">
+    <div class="flex">
+      <!-- Sidebar -->
+      <aside class="w-64 bg-white border-r min-h-screen hidden md:block">
+        <div class="p-6 text-lg font-bold text-{{ system_settings.theme_color }}-600">{{ system_settings.site_name }}</div>
+        <nav class="px-4">
+          <ul class="space-y-1">
+            <li>
+              <a
+                class="block px-4 py-3 rounded-lg hover:bg-slate-100"
+                href="{{ url_for('superadmin.dashboard') }}"
+                >Dashboard</a
+              >
+            </li>
+            <li>
+              <a
+                class="block px-4 py-3 rounded-lg bg-{{ system_settings.theme_color }}-50 text-{{ system_settings.theme_color }}-600 font-medium"
+                href="{{ url_for('superadmin.user_management') }}"
+                >Manajemen User</a
+              >
+            </li>
+            <li>
+              <a
+                class="block px-4 py-3 rounded-lg hover:bg-slate-100"
+                href="{{ url_for('superadmin.category_management') }}"
+                >Kategori Pengaduan</a
+              >
+            </li>
+            <li>
+              <a
+                class="block px-4 py-3 rounded-lg hover:bg-slate-100"
+                href="{{ url_for('superadmin.all_complaints') }}"
+                >Semua Pengaduan</a
+              >
+            </li>
+            <li>
+              <a
+                class="block px-4 py-3 rounded-lg hover:bg-slate-100"
+                href="{{ url_for('superadmin.activity_logs') }}"
+                >Log Aktivitas</a
+              >
+            </li>
+            <li>
+              <a class="block px-4 py-3 rounded-lg hover:bg-slate-100" href="{{ url_for('superadmin.ai_panel') }}"
+                >Panel AI</a
+              >
+            </li>
+            <li>
+              <a class="block px-4 py-3 rounded-lg hover:bg-slate-100" href="{{ url_for('superadmin.system_settings') }}"
+                >Pengaturan Sistem</a
+              >
+            </li>
+            <li>
+              <a
+                class="block px-4 py-3 rounded-lg text-red-500 hover:bg-red-50"
+                href="{{ url_for('auth.logout') }}"
+                >Logout</a
+              >
+            </li>
+          </ul>
+        </nav>
+      </aside>
+
+      <!-- Main -->
+      <div class="flex-1">
+        <!-- Header -->
+        <header
+          class="bg-white border-b px-6 py-4 flex justify-between items-center"
+        >
+          <h1 class="text-xl font-semibold">Manajemen User</h1>
+          <button
+            onclick="openModal()"
+            class="bg-{{ system_settings.theme_color }}-600 hover:bg-{{ system_settings.theme_color }}-700 text-white px-4 py-2 rounded-lg text-sm"
+          >
+            + Tambah User / Admin
+          </button>
+        </header>
+
+        <!-- Content -->
+        <main class="p-6">
+          {% with messages = get_flashed_messages(with_categories=true) %} {% if
+          messages %} {% for category, message in messages %}
+          <div
+            class="mb-4 p-4 rounded-lg text-sm {% if category == 'danger' %} bg-red-100 text-red-700 {% else %} bg-green-100 text-green-700 {% endif %}"
+          >
+            {{ message }}
+          </div>
+          {% endfor %} {% endif %} {% endwith %}
+
+          <div class="bg-white rounded-xl shadow overflow-hidden">
+            <table class="min-w-full text-sm">
+              <thead class="bg-slate-50 text-slate-500">
+                <tr>
+                  <th class="px-6 py-3 text-left">Nama</th>
+                  <th class="px-6 py-3 text-left">Email</th>
+                  <th class="px-6 py-3 text-left">Role</th>
+                  <th class="px-6 py-3 text-left">Aksi</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y">
+                {% for user in users %}
+                <tr>
+                  <td class="px-6 py-3">{{ user.fullName }}</td>
+                  <td class="px-6 py-3">{{ user.email }}</td>
+                  <td class="px-6 py-3">
+                    {% if user.role == 'admin' %}
+                    <span
+                      class="px-3 py-1 rounded-full text-xs bg-blue-100 text-blue-700"
+                      >Admin</span
+                    >
+                    {% elif user.role == 'super_admin' %}
+                    <span
+                      class="px-3 py-1 rounded-full text-xs bg-purple-100 text-purple-700"
+                      >Super Admin</span
+                    >
+                    {% else %}
+                    <span
+                      class="px-3 py-1 rounded-full text-xs bg-gray-100 text-gray-700"
+                      >User</span
+                    >
+                    {% endif %}
+                  </td>
+                  <td class="px-6 py-3 space-x-3">
+                    <form
+                      action="{{ url_for('superadmin.delete_user', user_id=user.id) }}"
+                      method="POST"
+                      class="inline"
+                      onsubmit="return confirm('Apakah Anda yakin ingin menghapus user ini?');"
+                    >
+                      <button
+                        type="submit"
+                        class="text-red-600 hover:underline"
+                      >
+                        Hapus
+                      </button>
+                    </form>
+                  </td>
+                </tr>
+                {% else %}
+                <tr>
+                  <td colspan="4" class="text-center py-8 text-slate-500">
+                    Tidak ada user yang ditemukan.
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <!-- MODAL -->
+    <div
+      id="modalTambah"
+      class="fixed inset-0 bg-black/40 hidden items-center justify-center z-50"
+    >
+      <form
+        method="POST"
+        action="{{ url_for('superadmin.add_user') }}"
+        class="bg-white rounded-xl w-full max-w-md p-6"
+      >
+        <h2 class="text-lg font-semibold mb-4 text-center">
+          Tambah User/Admin
+        </h2>
+
+        <div class="space-y-4">
+          <div>
+            <label class="text-sm">Nama</label>
+            <input
+              name="fullName"
+              class="w-full mt-1 px-4 py-2 border rounded-lg"
+              required
+            />
+          </div>
+          <div>
+            <label class="text-sm">Email</label>
+            <input
+              name="email"
+              type="email"
+              class="w-full mt-1 px-4 py-2 border rounded-lg"
+              required
+            />
+          </div>
+          <div>
+            <label class="text-sm">Telepon</label>
+            <input
+              name="phone"
+              type="tel"
+              class="w-full mt-1 px-4 py-2 border rounded-lg"
+              required
+            />
+          </div>
+          <div>
+            <label class="text-sm">Password</label>
+            <input
+              name="password"
+              type="password"
+              class="w-full mt-1 px-4 py-2 border rounded-lg"
+              required
+            />
+          </div>
+          <div>
+            <label class="text-sm">Role</label>
+            <select
+              name="role"
+              class="w-full mt-1 px-4 py-2 border rounded-lg bg-white"
+            >
+              <option value="user">User</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-3 mt-6">
+          <button
+            onclick="closeModal()"
+            class="px-4 py-2 rounded-lg bg-slate-200 hover:bg-slate-300"
+          >
+            Batal
+          </button>
+          <button
+            type="submit"
+            class="px-4 py-2 rounded-lg bg-{{ system_settings.theme_color }}-600 text-white hover:bg-{{ system_settings.theme_color }}-700"
+          >
+            Simpan
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <script>
+      function openModal() {
+        const m = document.getElementById("modalTambah");
+        m.classList.remove("hidden");
+        m.classList.add("flex");
+      }
+      function closeModal() {
+        const m = document.getElementById("modalTambah");
+        m.classList.add("hidden");
+        m.classList.remove("flex");
+      }
+    </script>
+  </body>
+</html>

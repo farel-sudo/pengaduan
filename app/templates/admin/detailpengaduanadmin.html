@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Detail Pengaduan</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background:#f6f8fb; }
+  </style>
+</head>
+<body class="min-h-screen font-sans text-slate-800">
+
+  <!-- Topbar -->
+  <header class="bg-white border-b px-6 py-4 flex justify-between items-center">
+    <div class="flex items-center gap-3"><a href="#" onclick="history.back()" class="px-3 py-1.5 rounded-md border text-sm hover:bg-slate-100">← Kembali</a><h1 class="text-xl font-semibold">Detail Pengaduan</h1></div>
+    <div class="flex items-center gap-3">
+      <div class="text-right">
+        <p class="text-sm font-medium">Admin User</p>
+        <p class="text-xs text-slate-500">Administrator</p>
+      </div>
+      <div class="h-10 w-10 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold">AU</div>
+    </div>
+  </header>
+
+  <!-- Content -->
+  <main class="p-6">
+    <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+            
+      <!-- Flash Messages -->
+      <div class="lg:col-span-3">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="p-4 rounded-lg text-sm {% if category == 'danger' %} bg-red-100 text-red-700 {% else %} bg-green-100 text-green-700 {% endif %}">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+      </div>
+
+      <!-- Detail Pengaduan -->
+      <section class="lg:col-span-2 bg-white rounded-xl shadow p-6">
+        <h2 class="text-lg font-semibold mb-4">{{ complaint.judul }}</h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+          <div>
+            <p class="text-slate-500">Nama Pelapor</p>
+            <p class="font-medium">{{ complaint.user.fullName }}</p>
+          </div>
+          <div>
+            <p class="text-slate-500">Kategori</p>
+            <!-- Asumsi ada field kategori, jika tidak ada bisa dihapus -->
+            <p class="font-medium">{{ complaint.kategori if complaint.kategori else '-' }}</p>
+          </div>
+          <div>
+            <p class="text-slate-500">Email</p>
+            <p class="font-medium">{{ complaint.user.email }}</p>
+          </div>
+          <div>
+            <p class="text-slate-500">Tanggal Laporan</p>
+            <p class="font-medium">{{ complaint.tanggal_lapor.strftime('%d %B %Y') }}</p>
+          </div>
+          <div>
+            <p class="text-slate-500">Telepon</p>
+            <p class="font-medium">{{ complaint.user.phone }}</p>
+          </div>
+          <div>
+            <p class="text-slate-500">Lokasi</p>
+            <!-- Asumsi ada field lokasi -->
+            <p class="font-medium">{{ complaint.lokasi if complaint.lokasi else '-' }}</p>
+          </div>
+        </div>
+
+        <div class="mt-4">
+          <p class="text-slate-500 text-sm">Deskripsi Laporan</p>
+          <!-- Asumsi field untuk isi laporan adalah 'isi_laporan' atau 'deskripsi' -->
+          <!-- Sesuaikan dengan nama kolom di database Anda -->
+          <p class="mt-1 text-sm">{{ complaint.isi_laporan if complaint.isi_laporan else complaint.deskripsi }}</p>
+        </div>
+
+        <div class="mt-6">
+          <p class="text-slate-500 text-sm mb-2">Foto Bukti</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {% if complaint.foto_bukti %}
+              <img src="{{ url_for('static', filename='uploads/' + complaint.foto_bukti) }}" class="h-40 w-full object-cover rounded-lg" alt="Foto Bukti">
+            {% else %}
+              <div class="h-40 bg-slate-100 rounded-lg flex items-center justify-center text-slate-400 text-sm">Tidak ada foto</div>
+            {% endif %}
+          </div>
+        </div>
+      </section>
+
+      <!-- Update Pengaduan -->
+      <aside class="bg-white rounded-xl shadow p-6">
+        <form method="POST" action="{{ url_for('admin.update_status', complaint_id=complaint.id) }}">
+          <h3 class="font-semibold mb-4">Update Pengaduan</h3>
+          <div class="space-y-4">
+            <div>
+              <label class="text-sm">Status</label>
+              <select name="status" class="w-full mt-1 px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-400 outline-none">
+                <option value="Pending" {% if complaint.status == 'Pending' %}selected{% endif %}>Pending</option>
+                <option value="Proses" {% if complaint.status == 'Proses' %}selected{% endif %}>Proses</option>
+                <option value="Selesai" {% if complaint.status == 'Selesai' %}selected{% endif %}>Selesai</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-sm">Catatan Tindak Lanjut</label>
+              <textarea name="note" rows="4" class="w-full mt-1 px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-400 outline-none" placeholder="Tambahkan catatan..."></textarea>
+            </div>
+            <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-lg">Simpan</button>
+          </div>
+        </form>
+      </aside>
+
+      <!-- Timeline -->
+      <section class="lg:col-span-3 bg-white rounded-xl shadow p-6">
+        <h3 class="font-semibold mb-4">Timeline Aktivitas</h3>
+        <ol class="space-y-4 text-sm">
+          <!-- Created -->
+          <li class="flex gap-3">
+            <span class="mt-1 h-2 w-2 bg-blue-600 rounded-full"></span>
+            <div>
+              <p class="font-medium">Pengaduan Dibuat</p>
+              <p class="text-slate-500">{{ complaint.tanggal_lapor.strftime('%d %B %Y') }} — Pengaduan diterima sistem.</p>
+            </div>
+          </li>
+                    
+          <!-- Processed -->
+          {% if complaint.status in ['Proses', 'Selesai'] %}
+          <li class="flex gap-3">
+            <span class="mt-1 h-2 w-2 bg-yellow-500 rounded-full"></span>
+            <div>
+              <p class="font-medium">Diproses</p>
+              <p class="text-slate-500">Status pengaduan sedang ditindaklanjuti.</p>
+            </div>
+          </li>
+          {% endif %}
+          <!-- Finished -->
+          {% if complaint.status == 'Selesai' %}
+          <li class="flex gap-3">
+            <span class="mt-1 h-2 w-2 bg-green-600 rounded-full"></span>
+            <div>
+              <p class="font-medium">Pengaduan Selesai</p>
+              <p class="text-slate-500">Laporan telah ditandai selesai oleh admin.</p>
+            </div>
+          </li>
+          {% endif %}
+        </ol>
+      </section>
+
+    </div>
+  </main>
+
+</body>
+</html>

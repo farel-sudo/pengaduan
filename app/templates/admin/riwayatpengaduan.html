@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Riwayat Pengaduan — Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      body {
+        background: #f6f8fb;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen font-sans text-slate-800">
+    <div class="flex">
+      <!-- Sidebar -->
+      <aside class="w-64 bg-blue-600 text-white min-h-screen hidden md:block">
+        <div class="p-6 text-xl font-bold">Sistem Pengaduan</div>
+        <nav class="px-4">
+          <ul class="space-y-2">
+            <li>
+              <a
+                class="block px-4 py-3 rounded-lg hover:bg-blue-700"
+                href="{{ url_for('admin.dashboard') }}"
+                >Dashboard</a
+              >
+            </li>
+            <li>
+              <a
+                class="block px-4 py-3 rounded-lg hover:bg-blue-700"
+                href="{{ url_for('admin.complaint_list') }}"
+                >Daftar Pengaduan</a
+              >
+            </li>
+            <li>
+              <a
+                class="block px-4 py-3 rounded-lg bg-blue-700"
+                href="{{ url_for('admin.history_list') }}"
+                >Riwayat Pengaduan</a
+              >
+            </li>
+            <li>
+              <a
+                class="block px-4 py-3 rounded-lg hover:bg-blue-700"
+                href="{{ url_for('auth.logout') }}"
+                >Logout</a
+              >
+            </li>
+          </ul>
+        </nav>
+      </aside>
+
+      <!-- Main -->
+      <div class="flex-1">
+        <!-- Topbar -->
+        <header
+          class="bg-white border-b px-6 py-4 flex justify-between items-center"
+        >
+          <h1 class="text-xl font-semibold">Riwayat Pengaduan</h1>
+          <div class="flex items-center gap-3">
+            <div class="text-right">
+              <p class="text-sm font-medium">{{ current_user.fullName }}</p>
+              <p class="text-xs text-slate-500">
+                {{ current_user.role.replace('_', ' ') | title }}
+              </p>
+            </div>
+            <div
+              class="h-10 w-10 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold"
+            >
+              {{ current_user.fullName[0] if current_user.fullName }}
+            </div>
+          </div>
+        </header>
+
+        <main class="p-6">
+          <!-- Filter Tanggal -->
+          <form
+            method="GET"
+            action="{{ url_for('admin.history_list') }}"
+            class="bg-white rounded-xl p-6 shadow mb-6"
+          >
+            <h2 class="font-semibold mb-4">Filter Tanggal</h2>
+            <div class="flex flex-col md:flex-row gap-4 items-end">
+              <div>
+                <label class="text-sm text-slate-500">Dari Tanggal</label>
+                <input
+                  name="start_date"
+                  type="date"
+                  value="{{ start_date or '' }}"
+                  class="block mt-1 px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-400 outline-none"
+                />
+              </div>
+              <div>
+                <label class="text-sm text-slate-500">Sampai Tanggal</label>
+                <input
+                  name="end_date"
+                  type="date"
+                  value="{{ end_date or '' }}"
+                  class="block mt-1 px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-400 outline-none"
+                />
+              </div>
+              <button
+                type="submit"
+                class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+              >
+                Filter
+              </button>
+            </div>
+          </form>
+
+          <!-- Table -->
+          <div class="bg-white rounded-xl shadow overflow-hidden">
+            <table class="min-w-full text-sm">
+              <thead class="bg-slate-50 text-slate-500">
+                <tr>
+                  <th class="px-6 py-3 text-left">Judul</th>
+                  <th class="px-6 py-3 text-left">Pelapor</th>
+                  <th class="px-6 py-3 text-left">Tanggal</th>
+                  <th class="px-6 py-3 text-left">Status</th>
+                  <th class="px-6 py-3 text-left">Detail</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y">
+                {% for aduan in complaints %}
+                <tr class="hover:bg-slate-50">
+                  <td class="px-6 py-3">{{ aduan.judul }}</td>
+                  <td class="px-6 py-3">{{ aduan.user.fullName }}</td>
+                  <td class="px-6 py-3">
+                    {{ aduan.tanggal_lapor.strftime('%d %B %Y') }}
+                  </td>
+                  <td class="px-6 py-3">
+                    <span
+                      class="px-3 py-1 rounded-full text-xs bg-green-100 text-green-700"
+                      >Selesai</span
+                    >
+                  </td>
+                  <td class="px-6 py-3">
+                    <a
+                      href="{{ url_for('admin.complaint_detail', complaint_id=aduan.id) }}"
+                      class="text-blue-600 font-medium hover:underline"
+                      >Detail</a
+                    >
+                  </td>
+                </tr>
+                {% else %}
+                <tr>
+                  <td colspan="5" class="text-center py-8 text-slate-500">
+                    Tidak ada riwayat pengaduan yang cocok dengan filter Anda.
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>

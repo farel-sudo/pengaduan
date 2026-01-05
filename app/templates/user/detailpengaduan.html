@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Detail Pengaduan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background: #f5f7fa; }
+    </style>
+</head>
+
+<body class="min-h-screen px-4 py-10 flex justify-center">
+
+    <main class="w-full max-w-4xl">
+
+        <!-- Title -->
+        <h1 class="text-2xl md:text-3xl font-extrabold text-center">Detail Pengaduan</h1>
+        <p class="text-center text-slate-500 mt-1">
+            Informasi lengkap mengenai laporan Anda.
+        </p>
+
+        <!-- Card -->
+        <div class="bg-white mt-8 p-6 md:p-10 rounded-2xl shadow">
+
+            <!-- Judul Pengaduan -->
+            <h2 class="text-xl md:text-2xl font-bold mb-3">
+                Judul Pengaduan: {{ complaint.judul }}
+            </h2>
+
+            <!-- Badge -->
+            <div class="flex gap-3 mb-4">
+                <span class="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm">Kategori: {{ complaint.kategori }}</span>
+                {% if complaint.status == 'Selesai' %}
+                <span class="px-3 py-1 bg-green-100 text-green-700 rounded-full text-sm">Status: Selesai</span>
+                {% elif complaint.status == 'Proses' %}
+                <span class="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm">Status: Diproses</span>
+                {% else %}
+                <span class="px-3 py-1 bg-yellow-100 text-yellow-700 rounded-full text-sm">Status: Pending</span>
+                {% endif %}
+            </div>
+
+            <!-- Info Baris 1 -->
+            <div class="flex flex-col md:flex-row md:justify-between text-sm text-slate-700 mb-3">
+                <p>Tanggal Kejadian: {{ complaint.tanggal_kejadian.strftime('%d %B %Y') }}</p>
+                <p>Tanggal Pengaduan Dibuat: {{ complaint.tanggal_lapor.strftime('%d %B %Y') }}</p>
+            </div>
+
+            <!-- Lokasi -->
+            <p class="text-sm text-slate-700 mb-6">
+                <span class="font-semibold">Lokasi Kejadian:</span>
+                {{ complaint.lokasi }}
+            </p>
+
+            <!-- Deskripsi -->
+            <h3 class="font-semibold mb-2">Deskripsi</h3>
+            <p class="text-sm text-slate-700 bg-slate-50 border rounded-lg p-4 mb-6">
+                {{ complaint.deskripsi }}
+            </p>
+
+            <!-- Foto Bukti -->
+            <h3 class="font-semibold mb-2">Bukti Foto</h3>
+            {% if complaint.foto_bukti %}
+            <div class="w-full h-auto bg-slate-100 border rounded-lg flex items-center justify-center text-slate-500 mb-6 overflow-hidden">
+                <img src="{{ url_for('static', filename='uploads/' + complaint.foto_bukti) }}" alt="Foto Bukti" class="w-full h-auto object-cover">
+            </div>
+            {% else %}
+            <div class="w-full h-40 bg-slate-100 border rounded-lg flex items-center justify-center text-slate-500 mb-6">
+                Tidak ada foto bukti
+            </div>
+            {% endif %}
+
+            <!-- Timeline -->
+            <h3 class="font-semibold mb-3">Timeline Update Status</h3>
+
+            <div class="space-y-6">
+                <!-- 1 -->
+                <div class="flex items-start gap-3">
+                    <div class="w-1 bg-blue-500 rounded-full mt-1 h-16"></div>
+                    <div>
+                        <p class="font-semibold text-sm">{{ complaint.tanggal_lapor.strftime('%d %B %Y') }}</p>
+                        <p class="font-bold text-blue-700 text-sm">Pengaduan Diterima</p>
+                        <p class="text-sm text-slate-600">
+                            Pengaduan Anda telah diterima dan sedang dalam proses verifikasi.
+                        </p>
+                    </div>
+                </div>
+
+                {% if complaint.status in ['Proses', 'Selesai'] %}
+                <!-- 2 -->
+                <div class="flex items-start gap-3">
+                    <div class="w-1 bg-blue-300 rounded-full mt-1 h-16"></div>
+                    <div>
+                        <p class="font-semibold text-sm">Diproses</p>
+                        <p class="font-bold text-blue-700 text-sm">Sedang Ditindaklanjuti</p>
+                        <p class="text-sm text-slate-600">
+                            Tim terkait sedang meninjau lokasi dan merencanakan perbaikan.
+                        </p>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if complaint.status == 'Selesai' %}
+                <!-- 3 -->
+                <div class="flex items-start gap-3">
+                    <div class="w-1 bg-green-500 rounded-full mt-1 h-16"></div>
+                    <div>
+                        <p class="font-semibold text-sm">Selesai</p>
+                        <p class="font-bold text-green-700 text-sm">Pengaduan Selesai</p>
+                        <p class="text-sm text-slate-600">
+                            Laporan Anda telah diselesaikan. Terima kasih atas partisipasi Anda.
+                        </p>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Button -->
+            <div class="flex justify-center mt-10">
+                <a href="{{ url_for('user.history') }}"
+                   class="px-6 py-3 bg-slate-200 hover:bg-slate-300 rounded-lg text-sm font-medium">
+                    Kembali ke Riwayat
+                </a>
+            </div>
+
+        </div>
+
+    </main>
+
+</body>
+</html>

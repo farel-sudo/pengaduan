@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Daftar Pengaduan — Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background:#f6f8fb; }
+  </style>
+</head>
+<body class="min-h-screen font-sans text-slate-800">
+  <div class="flex">
+
+    <!-- Sidebar -->
+    <aside class="w-64 bg-blue-600 text-white min-h-screen hidden md:block">
+      <div class="p-6 text-xl font-bold">Sistem Pengaduan</div>
+      <nav class="px-4">
+        <ul class="space-y-2">
+          <li><a class="block px-4 py-3 rounded-lg hover:bg-blue-700" href="{{ url_for('admin.dashboard') }}">Dashboard</a></li>
+          <li><a class="block px-4 py-3 rounded-lg bg-blue-700" href="{{ url_for('admin.complaint_list') }}">Daftar Pengaduan</a></li>
+          <li><a class="block px-4 py-3 rounded-lg hover:bg-blue-700" href="{{ url_for('admin.history_list') }}">Riwayat Pengaduan</a></li>
+          <li><a class="block px-4 py-3 rounded-lg hover:bg-blue-700" href="{{ url_for('auth.logout') }}">Logout</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1">
+
+      <!-- Topbar -->
+      <header class="bg-white border-b px-6 py-4 flex justify-between items-center">
+        <h1 class="text-xl font-semibold">Daftar Pengaduan</h1>
+        <div class="flex items-center gap-3">
+          <div class="text-right">
+            <p class="text-sm font-medium">{{ current_user.fullName }}</p>
+            <p class="text-xs text-slate-500">{{ current_user.role.replace('_', ' ') | title }}</p>
+          </div>
+          <div class="h-10 w-10 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold">{{ current_user.fullName[0] if current_user.fullName }}</div>
+        </div>
+      </header>
+
+      <main class="p-6">
+
+        <!-- Filter -->
+        <form method="GET" action="{{ url_for('admin.complaint_list') }}" class="bg-white rounded-xl p-4 shadow mb-6 flex flex-col md:flex-row gap-4 md:items-center">
+          <input name="q" type="text" placeholder="Cari berdasarkan judul atau nama pelapor..." value="{{ search_query or '' }}" class="flex-1 px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-400 outline-none" />
+          <select name="status" class="w-full md:w-48 px-4 py-2 border rounded-lg bg-white focus:ring-2 focus:ring-blue-400 outline-none" onchange="this.form.submit()">
+            <option value="all" {% if status_filter == 'all' %}selected{% endif %}>Semua Status</option>
+            <option value="Pending" {% if status_filter == 'Pending' %}selected{% endif %}>Pending</option>
+            <option value="Proses" {% if status_filter == 'Proses' %}selected{% endif %}>Diproses</option>
+
+          </select>
+          <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-lg">Cari</button>
+        </form>
+
+
+        <!-- Table -->
+        <div class="bg-white rounded-xl shadow overflow-hidden">
+          <table class="min-w-full text-sm">
+            <thead class="bg-slate-50 text-slate-500">
+              <tr>
+                <th class="px-6 py-3 text-left">Judul</th>
+                <th class="px-6 py-3 text-left">Nama Pelapor</th>
+                <th class="px-6 py-3 text-left">Tanggal</th>
+                <th class="px-6 py-3 text-left">Status</th>
+                <th class="px-6 py-3 text-left">Aksi</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y">
+              {% for aduan in complaints %}
+              <tr class="hover:bg-slate-50">
+                <td class="px-6 py-3">{{ aduan.judul }}</td>
+                <td class="px-6 py-3">{{ aduan.user.fullName }}</td>
+                <td class="px-6 py-3">{{ aduan.tanggal_lapor.strftime('%d %B %Y') }}</td>
+                <td class="px-6 py-3">
+                  {% if aduan.status == 'Selesai' %}
+                  <span class="px-3 py-1 rounded-full text-xs bg-green-100 text-green-700">Selesai</span>
+                  {% elif aduan.status == 'Proses' %}
+                  <span class="px-3 py-1 rounded-full text-xs bg-blue-100 text-blue-700">Diproses</span>
+                  {% else %}
+                  <span class="px-3 py-1 rounded-full text-xs bg-yellow-100 text-yellow-700">Pending</span>
+                  {% endif %}
+                </td>
+                <td class="px-6 py-3"><a href="{{ url_for('admin.complaint_detail', complaint_id=aduan.id) }}" class="text-blue-600 font-medium hover:underline">Detail</a></td>
+              </tr>
+              {% else %}
+              <tr>
+                <td colspan="5" class="text-center py-8 text-slate-500">Tidak ada pengaduan yang ditemukan.</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+      </main>
+    </div>
+  </div>
+</body>
+</html>

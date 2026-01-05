@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Panel AI — Superadmin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      body {
+        background: #f6f8fb;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen font-sans text-slate-800">
+    <div class="flex">
+      <!-- Sidebar -->
+      <aside class="w-64 bg-white border-r min-h-screen hidden md:block">
+        <div
+          class="p-6 text-lg font-bold text-{{ system_settings.theme_color }}-600"
+        >
+          {{ system_settings.site_name }}
+        </div>
+        <nav class="px-4">
+          <ul class="space-y-1">
+            <li>
+              <a
+                class="block px-4 py-3 rounded-lg hover:bg-slate-100"
+                href="{{ url_for('superadmin.dashboard') }}"
+                >Dashboard</a
+              >
+            </li>
+            <li>
+              <a
+                class="block px-4 py-3 rounded-lg hover:bg-slate-100"
+                href="{{ url_for('superadmin.user_management') }}"
+                >Manajemen User</a
+              >
+            </li>
+            <li>
+              <a
+                class="block px-4 py-3 rounded-lg hover:bg-slate-100"
+                href="{{ url_for('superadmin.category_management') }}"
+                >Kategori Pengaduan</a
+              >
+            </li>
+            <li>
+              <a
+                class="block px-4 py-3 rounded-lg hover:bg-slate-100"
+                href="{{ url_for('superadmin.all_complaints') }}"
+                >Semua Pengaduan</a
+              >
+            </li>
+            <li>
+              <a
+                class="block px-4 py-3 rounded-lg hover:bg-slate-100"
+                href="{{ url_for('superadmin.activity_logs') }}"
+                >Log Aktivitas</a
+              >
+            </li>
+            <li>
+              <a
+                class="block px-4 py-3 rounded-lg bg-{{ system_settings.theme_color }}-50 text-{{ system_settings.theme_color }}-600 font-medium"
+                href="{{ url_for('superadmin.ai_panel') }}"
+                >Panel AI</a
+              >
+            </li>
+            <li>
+              <a
+                class="block px-4 py-3 rounded-lg hover:bg-slate-100"
+                href="{{ url_for('superadmin.system_settings') }}"
+                >Pengaturan Sistem</a
+              >
+            </li>
+            <li>
+              <a
+                class="block px-4 py-3 rounded-lg text-red-500 hover:bg-red-50"
+                href="{{ url_for('auth.logout') }}"
+                >Logout</a
+              >
+            </li>
+          </ul>
+        </nav>
+      </aside>
+
+      <!-- Main -->
+      <div class="flex-1">
+        <!-- Header -->
+        <header class="bg-white border-b px-6 py-4">
+          <h1 class="text-xl font-semibold">Panel AI</h1>
+        </header>
+
+        <main class="p-6 space-y-6">
+          {% with messages = get_flashed_messages(with_categories=true) %} {% if
+          messages %} {% for category, message in messages %}
+          <div
+            class="p-4 rounded-lg text-sm {% if category == 'danger' %} bg-red-100 text-red-700 {% else %} bg-green-100 text-green-700 {% endif %}"
+          >
+            {{ message }}
+          </div>
+          {% endfor %} {% endif %} {% endwith %}
+
+          <!-- Status AI -->
+          <div class="bg-white rounded-xl shadow p-6">
+            <h2 class="font-semibold mb-2">Status AI</h2>
+            {% if status.active %}
+            <span
+              class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-sm bg-green-100 text-green-700"
+            >
+              <span class="w-2 h-2 bg-green-600 rounded-full"></span>
+              Aktif
+            </span>
+
+            <p class="text-sm text-slate-500 mt-2">
+              Terakhir dilatih: {{ status.last_trained }}
+            </p>
+            {% else %}
+            <span
+              class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-sm bg-slate-100 text-slate-700"
+            >
+              <span class="w-2 h-2 bg-slate-400 rounded-full"></span>
+              Tidak Aktif / Belum Dilatih
+            </span>
+            {% endif %}
+          </div>
+
+          <!-- Contoh Klasifikasi -->
+          <div class="bg-white rounded-xl shadow p-6">
+            <h2 class="font-semibold mb-4">Tes Klasifikasi (Sampel Data)</h2>
+            <div class="space-y-3 text-sm">
+              {% if samples %} {% for sample in samples %}
+              <div class="border rounded-lg p-4">
+                <p><strong>Pengaduan:</strong> {{ sample.text }}</p>
+                <div class="mt-2 flex gap-4">
+                  <p class="text-slate-500">
+                    Kategori Asli:
+                    <span class="font-medium text-slate-800"
+                      >{{ sample.actual }}</span
+                    >
+                  </p>
+                  <p class="text-blue-600">
+                    Prediksi AI:
+                    <span class="font-bold">{{ sample.predicted }}</span>
+                  </p>
+                </div>
+              </div>
+              {% endfor %} {% else %}
+              <div class="border rounded-lg p-4">
+                <p class="text-slate-500 italic">
+                  Model AI belum aktif atau belum ada data pengaduan untuk
+                  dites.
+                </p>
+              </div>
+              {% endif %}
+            </div>
+          </div>
+
+          <!-- Akurasi AI -->
+          <div class="bg-white rounded-xl shadow p-6">
+            <h2 class="font-semibold mb-4">Akurasi AI</h2>
+            <div
+              class="h-40 bg-slate-50 rounded-lg flex flex-col items-center justify-center text-slate-500"
+            >
+              <span
+                class="text-4xl font-bold text-{{ system_settings.theme_color }}-600"
+                >{{ status.accuracy }}%</span
+              >
+              <span class="text-sm mt-2">Tingkat Kepercayaan Model</span>
+            </div>
+          </div>
+
+          <!-- Simulasi Manual -->
+          <div class="bg-white rounded-xl shadow p-6">
+            <h2 class="font-semibold mb-4">Simulasi Manual</h2>
+            <form
+              action="{{ url_for('superadmin.test_ai_manual') }}"
+              method="POST"
+              class="flex gap-4"
+            >
+              <input
+                type="text"
+                name="test_text"
+                placeholder="Ketik contoh pengaduan, misal: 'Ada pungli di kantor desa'"
+                class="flex-1 px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-400 outline-none"
+                required
+              />
+              <button
+                type="submit"
+                class="bg-slate-800 hover:bg-slate-900 text-white px-6 py-2 rounded-lg"
+              >
+                Cek Kategori
+              </button>
+            </form>
+          </div>
+
+          <!-- Actions -->
+          <div class="flex flex-wrap gap-4">
+            <form action="{{ url_for('superadmin.train_ai') }}" method="POST">
+              <button
+                type="submit"
+                class="bg-{{ system_settings.theme_color }}-600 hover:bg-{{ system_settings.theme_color }}-700 text-white px-5 py-2 rounded-lg"
+              >
+                {% if status.active %} Latih Ulang Model {% else %} Aktifkan &
+                Latih AI {% endif %}
+              </button>
+            </form>
+
+            <form
+              action="{{ url_for('superadmin.reset_ai') }}"
+              method="POST"
+              onsubmit="return confirm('Yakin ingin menghapus model AI?');"
+            >
+              <button
+                type="submit"
+                class="bg-red-600 hover:bg-red-700 text-white px-5 py-2 rounded-lg"
+              >
+                Reset Model
+              </button>
+            </form>
+          </div>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>

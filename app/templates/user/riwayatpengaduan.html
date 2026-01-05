@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Riwayat Pengaduan — Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style> body { background:#f6f8fb; } .sidebar-scroll{overflow-y:auto;} </style>
+</head>
+<body class="font-sans text-slate-800">
+  <div class="flex min-h-screen">
+    <!-- Sidebar -->
+    <aside class="hidden md:block w-64 bg-white border-r border-slate-100 sidebar-scroll">
+      <div class="p-6">
+        <h2 class="text-lg font-bold text-slate-700 flex items-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 2l9 4.5v6c0 5-3.5 9.5-9 11-5.5-1.5-9-6-9-11v-6L12 2z"/></svg>
+          Sistem Pengaduan
+        </h2>
+      </div>
+      <nav class="px-4 pb-6">
+        <ul class="space-y-2">
+          <li><a href="{{ url_for('user.dashboard') }}" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-slate-50">Dashboard</a></li>
+          <li><a href="{{ url_for('user.create_complaint') }}" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-slate-50">Buat Pengaduan</a></li>
+          <li><a href="{{ url_for('user.history') }}" class="flex items-center gap-3 px-4 py-3 rounded-lg bg-blue-600 text-white font-medium">Riwayat Pengaduan</a></li>
+          <li><a href="{{ url_for('user.profile') }}" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-slate-50">Profil</a></li>
+          <li><a href="{{ url_for('auth.logout') }}" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-slate-50">Logout</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <!-- Main content -->
+    <div class="flex-1">
+      <!-- Mobile top bar -->
+      <header class="md:hidden bg-white p-4 border-b border-slate-100 flex items-center justify-between">
+        <button id="menuBtn" class="p-2 rounded-md bg-white shadow-sm">☰</button>
+        <div class="font-semibold">Riwayat Pengaduan</div>
+        <button class="p-2 rounded-full bg-white shadow-sm">🔔</button>
+      </header>
+
+      <div class="md:flex">
+        <!-- Mobile sliding sidebar -->
+        <div id="mobileSidebar" class="fixed inset-y-0 left-0 z-40 w-64 transform -translate-x-full transition-transform md:hidden bg-white border-r border-slate-100 sidebar-scroll">
+          <div class="p-6 flex items-center justify-between">
+            <h2 class="text-lg font-bold">Sistem Pengaduan</h2>
+            <button id="closeMobileSidebar" class="text-slate-500">✕</button>
+          </div>
+          <nav class="px-4 pb-6">
+            <ul class="space-y-2">
+              <li><a href="{{ url_for('user.dashboard') }}" class="block px-4 py-3 rounded-lg">Dashboard</a></li>
+              <li><a href="{{ url_for('user.create_complaint') }}" class="block px-4 py-3 rounded-lg">Buat Pengaduan</a></li>
+              <li><a href="{{ url_for('user.history') }}" class="block px-4 py-3 rounded-lg bg-blue-600 text-white">Riwayat Pengaduan</a></li>
+              <li><a href="{{ url_for('user.profile') }}" class="block px-4 py-3 rounded-lg">Profil</a></li>
+              <li><a href="{{ url_for('auth.logout') }}" class="block px-4 py-3 rounded-lg">Logout</a></li>
+            </ul>
+          </nav>
+        </div>
+
+        <!-- Page container -->
+        <main class="flex-1 p-6 md:p-8">
+          <div class="max-w-5xl mx-auto">
+            <h1 class="text-2xl md:text-3xl font-extrabold text-center">Riwayat Pengaduan</h1>
+            <p class="text-center text-slate-500 mt-1">Lihat semua laporan yang pernah Anda ajukan.</p>
+
+            <!-- Controls -->
+            <!-- Controls Form -->
+            <form method="GET" action="{{ url_for('user.history') }}" class="mt-8 flex flex-col md:flex-row md:items-center gap-4 md:gap-6">
+              <input name="q" type="text" placeholder="Cari berdasarkan judul..." value="{{ search_query or '' }}" class="flex-1 md:flex-none md:w-96 px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-400 outline-none" />
+              <select name="status" class="w-40 px-4 py-2 border rounded-lg bg-white focus:ring-2 focus:ring-blue-400 outline-none" onchange="this.form.submit()">
+                <option value="all" {% if status_filter == 'all' %}selected{% endif %}>Semua Status</option>
+                <option value="Pending" {% if status_filter == 'Pending' %}selected{% endif %}>Pending</option>
+                <option value="Proses" {% if status_filter == 'Proses' %}selected{% endif %}>Diproses</option>
+                <option value="Selesai" {% if status_filter == 'Selesai' %}selected{% endif %}>Selesai</option>
+              </select>
+              <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-lg">Cari</button>
+            </form>
+
+            {% if complaints %}
+              <!-- Table card -->
+              <div class="mt-6 bg-white rounded-xl shadow-md overflow-hidden">
+                <table class="min-w-full text-left">
+                  <thead class="text-slate-500 text-sm border-b">
+                    <tr>
+                      <th class="py-4 px-6">Judul Pengaduan</th>
+                      <th class="py-4 px-6">Tanggal Lapor</th>
+                      <th class="py-4 px-6">Status</th>
+                      <th class="py-4 px-6">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody class="text-slate-700 text-sm">
+                    {% for aduan in complaints %}
+                    <tr class="border-b h-14 hover:bg-slate-50">
+                      <td class="px-6 py-4 font-medium">{{ aduan.judul }}</td>
+                      <td class="px-6 py-4">{{ aduan.tanggal_lapor.strftime('%d %B %Y') }}</td>
+                      <td class="px-6 py-4">
+                        {% if aduan.status == 'Selesai' %}
+                        <span class="px-3 py-1 rounded-full text-xs bg-green-100 text-green-700">Selesai</span>
+                        {% elif aduan.status == 'Proses' %}
+                        <span class="px-3 py-1 rounded-full text-xs bg-blue-100 text-blue-700">Proses</span>
+                        {% else %}
+                        <span class="px-3 py-1 rounded-full text-xs bg-yellow-100 text-yellow-700">Pending</span>
+                        {% endif %}
+                      </td>
+                      <td class="px-6 py-4"><a href="{{ url_for('user.complaint_detail', complaint_id=aduan.id) }}" class="text-blue-600 font-medium hover:underline">Detail</a></td>
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            {% else %}
+              <!-- Empty state -->
+              <div class="mt-6 bg-white rounded-xl shadow-md p-8 text-center text-slate-500">
+                <p>Tidak ada pengaduan yang ditemukan.</p>
+              </div>
+            {% endif %}
+
+          </div>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  
+</body>
+</html>

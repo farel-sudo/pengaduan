@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kategori Pengaduan — Superadmin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background:#f6f8fb; }
+  </style>
+</head>
+<body class="min-h-screen font-sans text-slate-800">
+  <div class="flex">
+
+    <!-- Sidebar -->
+    <aside class="w-64 bg-white border-r min-h-screen hidden md:block">
+      <div class="p-6 text-lg font-bold text-{{ system_settings.theme_color }}-600">{{ system_settings.site_name }}</div>
+      <nav class="px-4">
+        <ul class="space-y-1">
+          <li><a class="block px-4 py-3 rounded-lg hover:bg-slate-100" href="{{ url_for('superadmin.dashboard') }}">Dashboard</a></li>
+          <li><a class="block px-4 py-3 rounded-lg hover:bg-slate-100" href="{{ url_for('superadmin.user_management') }}">Manajemen User</a></li>
+          <li><a class="block px-4 py-3 rounded-lg bg-{{ system_settings.theme_color }}-50 text-{{ system_settings.theme_color }}-600 font-medium" href="{{ url_for('superadmin.category_management') }}">Kategori Pengaduan</a></li>
+
+          <li><a
+            class="block px-4 py-3 rounded-lg hover:bg-slate-100"
+            href="{{ url_for('superadmin.all_complaints') }}">Semua Pengaduan</a></li>
+          <li><a
+            class="block px-4 py-3 rounded-lg hover:bg-slate-100"
+            href="{{ url_for('superadmin.activity_logs') }}">Log Aktivitas</a></li>
+          <li><a class="block px-4 py-3 rounded-lg hover:bg-slate-100" href="{{ url_for('superadmin.ai_panel') }}">Panel AI</a></li>
+          <li><a class="block px-4 py-3 rounded-lg hover:bg-slate-100" href="{{ url_for('superadmin.system_settings') }}">Pengaturan Sistem</a></li>
+          <li><a class="block px-4 py-3 rounded-lg text-red-500 hover:bg-red-50" href="{{ url_for('auth.logout') }}">Logout</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <!-- Main -->
+    <div class="flex-1">
+
+      <!-- Header -->
+      <header class="bg-white border-b px-6 py-4 flex justify-between items-center">
+        <h1 class="text-xl font-semibold">Kategori Pengaduan</h1>
+        <button onclick="openModal()" class="bg-{{ system_settings.theme_color }}-600 hover:bg-{{ system_settings.theme_color }}-700 text-white px-4 py-2 rounded-lg text-sm">+ Tambah Kategori</button>
+      </header>
+
+      <!-- Content -->
+      <main class="p-6">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="mb-4 p-4 rounded-lg text-sm {% if category == 'danger' %} bg-red-100 text-red-700 {% else %} bg-green-100 text-green-700 {% endif %}">
+                {{ message }}
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+        <div class="bg-white rounded-xl shadow overflow-hidden">
+          <table class="min-w-full text-sm">
+            <thead class="bg-slate-50 text-slate-500">
+              <tr>
+                <th class="px-6 py-3 text-left">Nama Kategori</th>
+                <th class="px-6 py-3 text-left">Deskripsi</th>
+                <th class="px-6 py-3 text-left">Status</th>
+                <th class="px-6 py-3 text-left">Aksi</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y">
+              {% for category in categories %}
+              <tr>
+                <td class="px-6 py-3">{{ category.name }}</td>
+                <td class="px-6 py-3">{{ category.description }}</td>
+                <td class="px-6 py-3">
+                  {% if category.is_active %}
+                  <span class="px-3 py-1 rounded-full text-xs bg-green-100 text-green-700">Aktif</span>
+                  {% else %}
+                  <span class="px-3 py-1 rounded-full text-xs bg-yellow-100 text-yellow-700">Tidak Aktif</span>
+                  {% endif %}
+                </td>
+                <td class="px-6 py-3 space-x-3">
+                  <form action="{{ url_for('superadmin.delete_category', category_id=category.id) }}" method="POST" class="inline" onsubmit="return confirm('Apakah Anda yakin ingin menghapus kategori ini?');">
+                    <button type="submit" class="text-red-600 hover:underline">Hapus</button>
+                  </form>
+                </td>
+              </tr>
+              {% else %}
+              <tr>
+                <td colspan="4" class="text-center py-8 text-slate-500">Belum ada kategori yang ditambahkan.</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL -->
+  <div id="modal" class="fixed inset-0 bg-black/40 hidden items-center justify-center z-50">
+    <form method="POST" action="{{ url_for('superadmin.add_category') }}" class="bg-white w-full max-w-md rounded-xl p-6">
+      <h2 class="text-lg font-semibold text-center mb-4">Tambah Kategori</h2>
+
+      <div class="space-y-4">
+        <div>
+          <label class="text-sm">Nama Kategori</label>
+          <input name="name" class="w-full mt-1 px-4 py-2 border rounded-lg" required />
+        </div>
+        <div>
+          <label class="text-sm">Deskripsi</label>
+          <textarea name="description" rows="3" class="w-full mt-1 px-4 py-2 border rounded-lg"></textarea>
+        </div>
+        <div>
+          <label class="text-sm">Status</label>
+          <select name="status" class="w-full mt-1 px-4 py-2 border rounded-lg bg-white">
+            <option>Aktif</option>
+            <option>Tidak Aktif</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-3 mt-6">
+        <button type="button" onclick="closeModal()" class="px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300">Batal</button>
+        <button type="submit" class="px-4 py-2 bg-{{ system_settings.theme_color }}-600 text-white rounded-lg hover:bg-{{ system_settings.theme_color }}-700">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function openModal() {
+      const m = document.getElementById('modal')
+      m.classList.remove('hidden')
+      m.classList.add('flex')
+    }
+    function closeModal() {
+      document.getElementById('modal').classList.add('hidden')
+      document.getElementById('modal').classList.remove('flex')
+    }
+  </script>
+</body>
+</html>

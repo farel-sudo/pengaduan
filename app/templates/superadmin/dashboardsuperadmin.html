@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dashboard Superadmin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+      body {
+        background: #f6f8fb;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen font-sans text-slate-800">
+    <div class="flex">
+      <!-- Sidebar Superadmin -->
+      <aside class="w-64 bg-white border-r min-h-screen hidden md:block">
+        <div class="p-6 text-lg font-bold text-{{ system_settings.theme_color }}-600">{{ system_settings.site_name }}</div>
+        <nav class="px-4">
+          <ul class="space-y-1">
+            <li>
+              <a
+                class="block px-4 py-3 rounded-lg bg-{{ system_settings.theme_color }}-50 text-{{ system_settings.theme_color }}-600 font-medium"
+                href="{{ url_for('superadmin.dashboard') }}"
+                >Dashboard</a
+              >
+            </li>
+            <li>
+              <a
+                class="block px-4 py-3 rounded-lg hover:bg-slate-100"
+                href="{{ url_for('superadmin.user_management') }}"
+                >Manajemen User</a
+              >
+            </li>
+            <li>
+              <a
+                class="block px-4 py-3 rounded-lg hover:bg-slate-100"
+                href="{{ url_for('superadmin.category_management') }}"
+                >Kategori Pengaduan</a
+              >
+            </li>
+            <li>
+              <a
+                class="block px-4 py-3 rounded-lg hover:bg-slate-100"
+                href="{{ url_for('superadmin.all_complaints') }}"
+                >Semua Pengaduan</a
+              >
+            </li>
+            <li>
+              <a
+                class="block px-4 py-3 rounded-lg hover:bg-slate-100"
+                href="{{ url_for('superadmin.activity_logs') }}"
+                >Log Aktivitas</a
+              >
+            </li>
+            <li>
+              <a class="block px-4 py-3 rounded-lg hover:bg-slate-100" href="{{ url_for('superadmin.ai_panel') }}"
+                >Panel AI</a
+              >
+            </li>
+            <li>
+              <a class="block px-4 py-3 rounded-lg hover:bg-slate-100" href="{{ url_for('superadmin.system_settings') }}"
+                >Pengaturan Sistem</a
+              >
+            </li>
+            <li>
+              <a
+                class="block px-4 py-3 rounded-lg text-red-500 hover:bg-red-50"
+                href="{{ url_for('auth.logout') }}"
+                >Logout</a
+              >
+            </li>
+          </ul>
+        </nav>
+      </aside>
+
+      <!-- Main -->
+      <div class="flex-1">
+        <!-- Topbar -->
+        <header class="bg-white border-b px-6 py-4">
+          <h1 class="text-xl font-semibold">Dashboard Superadmin</h1>
+        </header>
+
+        <!-- Content -->
+        <main class="p-6">
+          <!-- Stat Cards -->
+          <div
+            class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8"
+          >
+            <div class="bg-white p-6 rounded-xl shadow">
+              <p class="text-sm text-slate-500">Total Pengaduan</p>
+              <p class="text-2xl font-bold mt-2">{{ total_pengaduan }}</p>
+            </div>
+            <div class="bg-white p-6 rounded-xl shadow">
+              <p class="text-sm text-slate-500">Total User</p>
+              <p class="text-2xl font-bold mt-2">{{ total_users }}</p>
+            </div>
+            <div class="bg-white p-6 rounded-xl shadow">
+              <p class="text-sm text-slate-500">Total Admin</p>
+              <p class="text-2xl font-bold mt-2">{{ total_admins }}</p>
+            </div>
+            <div class="bg-white p-6 rounded-xl shadow">
+              <p class="text-sm text-slate-500">Pengaduan Selesai</p>
+              <p class="text-2xl font-bold text-green-600 mt-2">
+                {{ pengaduan_selesai }}
+              </p>
+            </div>
+          </div>
+
+          <!-- Statistik Bulanan -->
+          <div class="bg-white rounded-xl shadow p-6">
+            <h2 class="font-semibold mb-4">Statistik Bulanan</h2>
+            <div class="h-64">
+              <canvas id="monthlyChart"></canvas>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+    <script>
+      const ctx = document.getElementById('monthlyChart').getContext('2d');
+      new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],
+          datasets: [{
+            label: 'Jumlah Pengaduan',
+            data: {{ monthly_stats|tojson }},
+            backgroundColor: '#2563eb',
+            borderRadius: 4,
+            hoverBackgroundColor: '#1d4ed8'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } },
+          plugins: { legend: { display: false } }
+        }
+      });
+    </script>
+  </body>
+</html>

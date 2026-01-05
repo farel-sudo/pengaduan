@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pengaturan Sistem — Superadmin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>body{background:#f6f8fb}</style>
+</head>
+<body class="min-h-screen font-sans text-slate-800">
+<div class="flex">
+
+  <!-- Sidebar -->
+  <aside class="w-64 bg-white border-r min-h-screen hidden md:block">
+    <div class="p-6 text-lg font-bold text-{{ system_settings.theme_color }}-600">{{ system_settings.site_name }}</div>
+    <nav class="px-4">
+      <ul class="space-y-1">
+        <li><a class="block px-4 py-3 rounded-lg hover:bg-slate-100" href="{{ url_for('superadmin.dashboard') }}">Dashboard</a></li>
+        <li><a class="block px-4 py-3 rounded-lg hover:bg-slate-100" href="{{ url_for('superadmin.user_management') }}">Manajemen User</a></li>
+        <li><a class="block px-4 py-3 rounded-lg hover:bg-slate-100" href="{{ url_for('superadmin.category_management') }}">Kategori Pengaduan</a></li>
+        <li><a class="block px-4 py-3 rounded-lg hover:bg-slate-100" href="{{ url_for('superadmin.all_complaints') }}">Semua Pengaduan</a></li>
+        <li><a class="block px-4 py-3 rounded-lg hover:bg-slate-100" href="{{ url_for('superadmin.activity_logs') }}">Log Aktivitas</a></li>
+        <li><a class="block px-4 py-3 rounded-lg hover:bg-slate-100" href="{{ url_for('superadmin.ai_panel') }}">Panel AI</a></li>
+        <li><a class="block px-4 py-3 rounded-lg bg-{{ system_settings.theme_color }}-50 text-{{ system_settings.theme_color }}-600 font-medium" href="{{ url_for('superadmin.system_settings') }}">Pengaturan Sistem</a></li>
+        <li><a class="block px-4 py-3 rounded-lg text-red-500 hover:bg-red-50" href="{{ url_for('auth.logout') }}">Logout</a></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <!-- Main -->
+  <div class="flex-1">
+
+    <!-- Header -->
+    <header class="bg-white border-b px-6 py-4">
+      <h1 class="text-xl font-semibold">Pengaturan Sistem</h1>
+    </header>
+
+    <!-- Content -->
+    <main class="p-6">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="mb-4 p-4 rounded-lg text-sm {% if category == 'danger' %} bg-red-100 text-red-700 {% else %} bg-green-100 text-green-700 {% endif %}">
+              {{ message }}
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+      <div class="bg-white rounded-xl shadow p-6 max-w-3xl">
+        <form action="{{ url_for('superadmin.update_system_settings') }}" method="POST" class="space-y-5">
+
+          <div>
+            <label class="text-sm text-slate-500">Nama Sistem</label>
+            <input name="site_name" type="text" value="{{ settings.site_name }}" class="w-full mt-1 px-4 py-2 border rounded-lg" />
+          </div>
+
+          <div>
+            <label class="text-sm text-slate-500">Nama Instansi</label>
+            <input name="institution_name" type="text" value="{{ settings.institution_name }}" class="w-full mt-1 px-4 py-2 border rounded-lg" />
+          </div>
+
+          <div>
+            <label class="text-sm text-slate-500">Email Notifikasi</label>
+            <input name="notification_email" type="email" value="{{ settings.notification_email }}" class="w-full mt-1 px-4 py-2 border rounded-lg" />
+          </div>
+
+          <div>
+            <p class="text-sm text-slate-500 mb-2">Warna Tema</p>
+            <div class="flex items-center gap-6">
+              <label class="flex items-center gap-2">
+                <input type="radio" name="theme_color" value="blue" {% if settings.theme_color == 'blue' %}checked{% endif %} /> Biru
+              </label>
+              <label class="flex items-center gap-2">
+                <input type="radio" name="theme_color" value="green" {% if settings.theme_color == 'green' %}checked{% endif %} /> Hijau
+              </label>
+              <label class="flex items-center gap-2">
+                <input type="radio" name="theme_color" value="purple" {% if settings.theme_color == 'purple' %}checked{% endif %} /> Ungu
+              </label>
+            </div>
+          </div>
+
+          <div class="pt-4">
+            <button type="submit" class="bg-{{ system_settings.theme_color }}-600 hover:bg-{{ system_settings.theme_color }}-700 text-white px-6 py-2 rounded-lg">Simpan Pengaturan</button>
+          </div>
+
+        </form>
+      </div>
+    </main>
+
+  </div>
+</div>
+</body>
+</html>

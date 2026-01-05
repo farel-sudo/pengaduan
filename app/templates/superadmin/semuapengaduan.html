@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Semua Pengaduan — Superadmin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background:#f6f8fb; }
+  </style>
+</head>
+<body class="min-h-screen font-sans text-slate-800">
+  <div class="flex">
+
+    <!-- Sidebar -->
+    <aside class="w-64 bg-white border-r min-h-screen hidden md:block">
+      <div class="p-6 text-lg font-bold text-{{ system_settings.theme_color }}-600">{{ system_settings.site_name }}</div>
+      <nav class="px-4">
+        <ul class="space-y-1">
+          <li><a class="block px-4 py-3 rounded-lg hover:bg-slate-100" href="{{ url_for('superadmin.dashboard') }}">Dashboard</a></li>
+          <li><a class="block px-4 py-3 rounded-lg hover:bg-slate-100" href="{{ url_for('superadmin.user_management') }}">Manajemen User</a></li>
+          <li><a class="block px-4 py-3 rounded-lg hover:bg-slate-100" href="{{ url_for('superadmin.category_management') }}">Kategori Pengaduan</a></li>
+          <li><a class="block px-4 py-3 rounded-lg bg-{{ system_settings.theme_color }}-50 text-{{ system_settings.theme_color }}-600 font-medium" href="{{ url_for('superadmin.all_complaints') }}">Semua Pengaduan</a></li>
+          <li><a
+            class="block px-4 py-3 rounded-lg hover:bg-slate-100"
+            href="{{ url_for('superadmin.activity_logs') }}">Log Aktivitas</a></li>
+          <li><a class="block px-4 py-3 rounded-lg hover:bg-slate-100" href="{{ url_for('superadmin.ai_panel') }}">Panel AI</a></li>
+          <li><a class="block px-4 py-3 rounded-lg hover:bg-slate-100" href="{{ url_for('superadmin.system_settings') }}">Pengaturan Sistem</a></li>
+          <li><a class="block px-4 py-3 rounded-lg text-red-500 hover:bg-red-50" href="{{ url_for('auth.logout') }}">Logout</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <!-- Main -->
+    <div class="flex-1">
+
+      <!-- Header -->
+      <header class="bg-white border-b px-6 py-4">
+        <h1 class="text-xl font-semibold">Semua Pengaduan</h1>
+      </header>
+
+      <!-- Content -->
+      <main class="p-6">
+
+        <!-- Filter -->
+        <form action="{{ url_for('superadmin.all_complaints') }}" method="GET" class="bg-white rounded-xl shadow p-6 mb-6">
+          <h2 class="font-semibold mb-4">Filter</h2>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label class="text-sm text-slate-500">Status</label>
+              <select name="status" class="w-full mt-1 px-4 py-2 border rounded-lg bg-white">
+                <option value="Semua">Semua</option>
+                <option value="Pending" {% if filter_status == 'Pending' %}selected{% endif %}>Pending</option>
+                <option value="Proses" {% if filter_status == 'Proses' %}selected{% endif %}>Diproses</option>
+                <option value="Selesai" {% if filter_status == 'Selesai' %}selected{% endif %}>Selesai</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-sm text-slate-500">Tanggal</label>
+              <input name="date" type="date" value="{{ filter_date or '' }}" class="w-full mt-1 px-4 py-2 border rounded-lg" />
+            </div>
+            <div>
+              <label class="text-sm text-slate-500">Kategori</label>
+              <select name="category" class="w-full mt-1 px-4 py-2 border rounded-lg bg-white">
+                <option value="Semua">Semua</option>
+                {% for cat in categories %}
+                <option value="{{ cat.name }}" {% if filter_category == cat.name %}selected{% endif %}>{{ cat.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="mt-4 bg-{{ system_settings.theme_color }}-600 hover:bg-{{ system_settings.theme_color }}-700 text-white px-6 py-2 rounded-lg">Terapkan Filter</button>
+        </form>
+
+        <!-- Table -->
+        <div class="bg-white rounded-xl shadow overflow-hidden">
+          <table class="min-w-full text-sm">
+            <thead class="bg-slate-50 text-slate-500">
+              <tr>
+                <th class="px-6 py-3 text-left">Judul</th>
+                <th class="px-6 py-3 text-left">Pelapor</th>
+                <th class="px-6 py-3 text-left">Admin Penanggung Jawab</th>
+                <th class="px-6 py-3 text-left">Status</th>
+                <th class="px-6 py-3 text-left">Tanggal</th>
+                <th class="px-6 py-3 text-left">Detail</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y">
+              {% for complaint in complaints %}
+              <tr>
+                <td class="px-6 py-3">{{ complaint.judul }}</td>
+                <td class="px-6 py-3">{{ complaint.user.fullName }}</td>
+                <td class="px-6 py-3">-</td> <!-- Placeholder untuk Admin Penanggung Jawab -->
+                <td class="px-6 py-3">
+                  {% if complaint.status == 'Pending' %}
+                  <span class="px-3 py-1 rounded-full text-xs bg-yellow-100 text-yellow-700">Pending</span>
+                  {% elif complaint.status == 'Proses' %}
+                  <span class="px-3 py-1 rounded-full text-xs bg-blue-100 text-blue-700">Diproses</span>
+                  {% elif complaint.status == 'Selesai' %}
+                  <span class="px-3 py-1 rounded-full text-xs bg-green-100 text-green-700">Selesai</span>
+                  {% endif %}
+                </td>
+                <td class="px-6 py-3">{{ complaint.tanggal_lapor.strftime('%d %b %Y') }}</td>
+                <td class="px-6 py-3"><a href="{{ url_for('superadmin.complaint_detail', complaint_id=complaint.id) }}" class="text-{{ system_settings.theme_color }}-600 hover:underline">Lihat</a></td>
+              </tr>
+              {% else %}
+              <tr>
+                <td colspan="6" class="px-6 py-8 text-center text-slate-500">Tidak ada pengaduan yang ditemukan.</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+      </main>
+    </div>
+  </div>
+</body>
+</html>

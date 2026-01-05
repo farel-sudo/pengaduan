@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Profil Saya — Sistem Pengaduan</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background:#f6f8fb; }
+    .sidebar-scroll{overflow-y:auto;}
+  </style>
+</head>
+<body class="font-sans text-slate-800">
+  <div class="flex min-h-screen">
+
+    <!-- Sidebar -->
+    <aside class="hidden md:block w-64 bg-white border-r border-slate-100 sidebar-scroll">
+      <div class="p-6">
+        <h2 class="text-lg font-bold text-slate-700 flex items-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 2l9 4.5v6c0 5-3.5 9.5-9 11-5.5-1.5-9-6-9-11v-6L12 2z" />
+          </svg>
+          Sistem Pengaduan
+        </h2>
+      </div>
+      <nav class="px-4 pb-6">
+        <ul class="space-y-2">
+          <li><a href="{{ url_for('user.dashboard') }}" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-slate-50">Dashboard</a></li>
+          <li><a href="{{ url_for('user.create_complaint') }}" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-slate-50">Buat Pengaduan</a></li>
+          <li><a href="{{ url_for('user.history') }}" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-slate-50">Riwayat Pengaduan</a></li>
+          <li><a href="{{ url_for('user.profile') }}" class="flex items-center gap-3 px-4 py-3 rounded-lg bg-blue-600 text-white font-medium">Profil</a></li>
+          <li><a href="{{ url_for('auth.logout') }}" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-slate-50">Logout</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <!-- Mobile sliding sidebar (hidden by default) -->
+    <div id="mobileSidebar" class="fixed inset-y-0 left-0 z-40 w-64 transform -translate-x-full transition-transform md:hidden bg-white border-r border-slate-100 sidebar-scroll">
+      <div class="p-6 flex items-center justify-between">
+        <h2 class="text-lg font-bold">Sistem Pengaduan</h2>
+        <button id="closeMobileSidebar" class="text-slate-500">✕</button>
+      </div>
+      <nav class="px-4 pb-6">
+        <ul class="space-y-2">
+          <li><a href="{{ url_for('user.dashboard') }}" class="block px-4 py-3 rounded-lg hover:bg-slate-50">Dashboard</a></li>
+          <li><a href="{{ url_for('user.create_complaint') }}" class="block px-4 py-3 rounded-lg hover:bg-slate-50">Buat Pengaduan</a></li>
+          <li><a href="{{ url_for('user.history') }}" class="block px-4 py-3 rounded-lg hover:bg-slate-50">Riwayat Pengaduan</a></li>
+          <li><a href="{{ url_for('user.profile') }}" class="block px-4 py-3 rounded-lg bg-blue-600 text-white font-medium">Profil</a></li>
+          <li><a href="{{ url_for('auth.logout') }}" class="block px-4 py-3 rounded-lg hover:bg-slate-50">Logout</a></li>
+        </ul>
+      </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="flex-1">
+      <!-- Mobile Top Bar -->
+      <header class="md:hidden bg-white p-4 border-b border-slate-100 flex items-center justify-between">
+        <button id="menuBtn" class="p-2 rounded-md bg-white shadow-sm">☰</button>
+        <span class="font-semibold">Profil Saya</span>
+        <span></span>
+      </header>
+
+      <main class="p-6 md:p-8">
+        <div class="max-w-3xl mx-auto bg-white rounded-2xl shadow-md p-6 md:p-8">
+
+          <h1 class="text-2xl md:text-3xl font-extrabold text-center">Profil Saya</h1>
+          <p class="text-center text-slate-500 mt-1">Kelola informasi akun Anda.</p>
+
+          {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+              {% for category, message in messages %}
+                <div class="mt-6 p-4 rounded-lg text-sm {% if category == 'danger' %} bg-red-100 text-red-700 {% else %} bg-green-100 text-green-700 {% endif %}">
+                  {{ message }}
+                </div>
+              {% endfor %}
+            {% endif %}
+          {% endwith %}
+
+          <form method="POST" action="{{ url_for('user.profile') }}">
+            <!-- Informasi Akun -->
+            <section class="mt-8">
+              <h2 class="font-semibold text-lg mb-4">Informasi Akun</h2>
+              <div class="space-y-3 text-sm">
+                <div>
+                  <p class="text-slate-500">Nama Lengkap</p>
+                  <p class="font-medium">{{ current_user.fullName }}</p>
+                </div>
+                <div>
+                  <p class="text-slate-500">Email</p>
+                  <p class="font-medium">{{ current_user.email }} (tidak dapat diubah)</p>
+                </div>
+                <div>
+                  <p class="text-slate-500">Nomor Telepon</p>
+                  <p class="font-medium">{{ current_user.phone }}</p>
+                </div>
+              </div>
+            </section>
+
+            <!-- Edit Profil -->
+            <section class="mt-8">
+              <h2 class="font-semibold text-lg mb-4">Edit Profil</h2>
+              <div class="space-y-4">
+                <div>
+                  <label for="fullName" class="block text-sm mb-1">Nama Lengkap</label>
+                  <input id="fullName" name="fullName" type="text" value="{{ current_user.fullName }}" class="w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-blue-400 outline-none" required />
+                </div>
+                <div>
+                  <label for="phone" class="block text-sm mb-1">Nomor Telepon</label>
+                  <input id="phone" name="phone" type="text" value="{{ current_user.phone }}" class="w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-blue-400 outline-none" required />
+                </div>
+              </div>
+            </section>
+
+            <!-- Ganti Password -->
+            <section class="mt-8 bg-slate-50 rounded-xl p-4 md:p-6">
+              <h2 class="font-semibold text-lg mb-4">Ganti Password</h2>
+              <p class="text-xs text-slate-500 mb-4">Kosongkan semua kolom di bawah jika Anda tidak ingin mengganti password.</p>
+              <div class="space-y-4">
+                <div>
+                  <label for="old_password" class="block text-sm mb-1">Password Lama</label>
+                  <input id="old_password" name="old_password" type="password" class="w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-blue-400 outline-none" />
+                </div>
+                <div>
+                  <label for="new_password" class="block text-sm mb-1">Password Baru</label>
+                  <input id="new_password" name="new_password" type="password" class="w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-blue-400 outline-none" />
+                </div>
+                <div>
+                  <label for="confirm_password" class="block text-sm mb-1">Konfirmasi Password Baru</label>
+                  <input id="confirm_password" name="confirm_password" type="password" class="w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-blue-400 outline-none" />
+                </div>
+              </div>
+            </section>
+
+            <!-- Actions -->
+            <div class="mt-8">
+              <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-lg">Simpan Perubahan</button>
+            </div>
+          </form>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // Mobile sidebar toggle
+    const menuBtn = document.getElementById('menuBtn');
+    const mobileSidebar = document.getElementById('mobileSidebar');
+    const closeMobileSidebar = document.getElementById('closeMobileSidebar');
+
+    if (menuBtn) menuBtn.addEventListener('click', () => {
+      mobileSidebar.classList.remove('-translate-x-full');
+    });
+    if (closeMobileSidebar) closeMobileSidebar.addEventListener('click', () => {
+      mobileSidebar.classList.add('-translate-x-full');
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!mobileSidebar.contains(e.target) && !menuBtn.contains(e.target) && !mobileSidebar.classList.contains('-translate-x-full')) {
+        mobileSidebar.classList.add('-translate-x-full');
+      }
+    });
+  </script>
+</body>
+</html>
